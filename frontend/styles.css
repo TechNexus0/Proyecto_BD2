@@ -515,3 +515,64 @@ select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
+
+/* Evita que elementos internos (imágenes o textos largos) estiren una columna de grid/flex */
+.producto,
+.producto-imagen-box,
+.producto-cuerpo,
+.tarjeta,
+.vista-previa-contenedor {
+  min-width: 0;
+}
+
+/* Tarjeta del producto */
+.producto {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+/* Contenedor de la imagen dentro de la tarjeta */
+.producto-imagen-box {
+  width: 100%;
+  aspect-ratio: 16 / 10; /* O usa height: 180px; si prefieres altura fija */
+  overflow: hidden;
+  background-color: #0f172a;
+  flex-shrink: 0;
+}
+
+/* Imagen del producto */
+.producto-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover; /* Usa object-contain si prefieres ver toda la imagen sin recortar */
+  object-position: center;
+}
+
+/* Vista previa dentro del formulario */
+.vista-previa-contenedor {
+  overflow: hidden;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+}
+
+#vistaPreviaImagen {
+  display: block;
+  width: 72px;
+  height: 72px;
+  max-width: 100%;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+#textoVistaPrevia {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
