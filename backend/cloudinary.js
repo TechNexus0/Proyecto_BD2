@@ -1,45 +1,38 @@
 require("dotenv").config();
-const cloudinary = require("cloudinary").v2
-
-// Configuración de almacenamiento en la nube
-
-// Usamos .trim() para eliminar espacios accidentales al final de cada linea en .env
+const cloudinary = require("cloudinary").v2;
 
 const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || "").trim();
 const apiKey = (process.env.CLOUDINARY_API_KEY || "").trim();
 const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
 
 cloudinary.config({
-    cloud_name: cloudName,
-    api_key: apiKey,
-    api_secret: apiSecret
+  cloud_name: cloudName,
+  api_key: apiKey,
+  api_secret: apiSecret,
+  secure: true,
 });
 
-// Recibe una imagen en formato Base64 desde el frontend la sube a cloudinary
-// en la carpeta "mi_tienda_producto" y retorna un enlace seguro (https)
+async function subirImagenCloudinary(imagenBase64) {
+  if (!cloudName || !apiKey || !apiSecret) {
+    throw new Error(
+      "Faltan las credenciales de Cloudinary en las variables de entorno",
+    );
+  }
 
-async function subirImagenCloudinary(imagenBase64){
-    if (!cloudName || !apiKey || !apiSecret){
-        throw new Error(
-            "Faltan las credenciales de Cloudinary en el archivo .env"
-        );
-    } 
-    // Detectar si el API Secret se copio incompleto o truncado
-    if(apiSecret.includes("...")){
-        throw new Error(
-            "Tu API_SECRET en .env esta incompleto"
-        );
-    }
+  if (apiSecret.includes("...")) {
+    throw new Error("Tu API_SECRET está incompleto");
+  }
 
-    const resultado = await cloudinary.uploader.upload(imagenBase64, {
-        folder: "mi_tienda_productos",
-        resource_type: "image",
-    });
+  if (!imagenBase64 || typeof imagenBase64 !== "string") {
+    throw new Error("La imagen en Base64 no es válida");
+  }
 
-    // Retornamos la URL pública segura (https://...........)
+  const resultado = await cloudinary.uploader.upload(imagenBase64, {
+    folder: "mi_tienda_productos",
+    resource_type: "image",
+  });
 
-    return resultado.secured_url;
-
+  return resultado.secure_url;
 }
 
-module.exports = {cloudinary, subirImagenCloudinary};
+module.exports = { cloudinary, subirImagenCloudinary };
