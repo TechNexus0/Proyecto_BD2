@@ -8,20 +8,38 @@ const { subirImagenCloudinary } = require("./cloudinary"); // Servicio de imáge
 const app = express();
 
 // Middlewares globales
-app.use(cors()); // Permitir peticiones desde el frontend
+app.use(
+  cors({
+    origin: [
+      "https://proyectobd2-frontend-theta.vercel.app",
+      "http://localhost:3000",
+      "http://127.0.0.1:5500",
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+  }),
+);
 // Ampliamos el límite a 10MB para permitir el envío de imágenes en Base64 hacia Cloudinary
 app.use(express.json({ limit: "10mb" }));
 
 // Verificar al iniciar que la tabla 'productos' en MySQL tenga la columna 'imagen_url'
-conexion.query("SHOW COLUMNS FROM productos LIKE 'imagen_url'", (err, resultados) => {
-  if (!err && Array.isArray(resultados) && resultados.length === 0) {
-    conexion.query("ALTER TABLE productos ADD COLUMN imagen_url VARCHAR(500) DEFAULT NULL", (errAlter) => {
-      if (!errAlter) {
-        console.log("Columna 'imagen_url' verificada/agregada en la tabla 'productos' (MySQL).");
-      }
-    });
-  }
-});
+conexion.query(
+  "SHOW COLUMNS FROM productos LIKE 'imagen_url'",
+  (err, resultados) => {
+    if (!err && Array.isArray(resultados) && resultados.length === 0) {
+      conexion.query(
+        "ALTER TABLE productos ADD COLUMN imagen_url VARCHAR(500) DEFAULT NULL",
+        (errAlter) => {
+          if (!errAlter) {
+            console.log(
+              "Columna 'imagen_url' verificada/agregada en la tabla 'productos' (MySQL).",
+            );
+          }
+        },
+      );
+    }
+  },
+);
 
 // Ruta de prueba
 app.get("/", (req, res) => {
@@ -38,7 +56,9 @@ app.get("/productos", (req, res) => {
   conexion.query(sql, (error, resultados) => {
     if (error) {
       console.error("Error al consultar:", error);
-      return res.status(500).json({ mensaje: "Error al consultar los productos" });
+      return res
+        .status(500)
+        .json({ mensaje: "Error al consultar los productos" });
     }
     res.json(resultados);
   });
@@ -55,13 +75,16 @@ app.post("/productos", async (req, res) => {
       urlImagenFinal = await subirImagenCloudinary(imagenBase64);
     }
 
-    const sql = "INSERT INTO productos (nombre, precio, stock, imagen_url) VALUES (?, ?, ?, ?)";
+    const sql =
+      "INSERT INTO productos (nombre, precio, stock, imagen_url) VALUES (?, ?, ?, ?)";
     const valores = [nombre, precio, stock, urlImagenFinal];
 
     conexion.query(sql, valores, (error, resultado) => {
       if (error) {
         console.error("Error al insertar:", error);
-        return res.status(500).json({ mensaje: "Error al crear el producto en MySQL" });
+        return res
+          .status(500)
+          .json({ mensaje: "Error al crear el producto en MySQL" });
       }
 
       res.status(201).json({
@@ -97,7 +120,9 @@ app.put("/productos/:id", async (req, res) => {
     conexion.query(sql, valores, (error, resultado) => {
       if (error) {
         console.error("Error al actualizar:", error);
-        return res.status(500).json({ mensaje: "Error al actualizar el producto" });
+        return res
+          .status(500)
+          .json({ mensaje: "Error al actualizar el producto" });
       }
       res.json({
         mensaje: "Producto actualizado correctamente",
@@ -135,16 +160,21 @@ app.post("/contacto", (req, res) => {
   const { nombre, email, asunto, mensaje } = req.body;
 
   if (!nombre || !email || !asunto || !mensaje) {
-    return res.status(400).json({ mensaje: "Todos los campos son obligatorios" });
+    return res
+      .status(400)
+      .json({ mensaje: "Todos los campos son obligatorios" });
   }
 
-  const sql = "INSERT INTO mensajes_contacto (nombre, email, asunto, mensaje) VALUES (?, ?, ?, ?)";
+  const sql =
+    "INSERT INTO mensajes_contacto (nombre, email, asunto, mensaje) VALUES (?, ?, ?, ?)";
   const valores = [nombre, email, asunto, mensaje];
 
   conexion.query(sql, valores, (error, resultado) => {
     if (error) {
       console.error("Error al guardar mensaje de contacto:", error);
-      return res.status(500).json({ mensaje: "Error al registrar el mensaje de contacto" });
+      return res
+        .status(500)
+        .json({ mensaje: "Error al registrar el mensaje de contacto" });
     }
 
     res.status(201).json({
@@ -161,7 +191,9 @@ app.get("/contacto", (req, res) => {
   conexion.query(sql, (error, resultados) => {
     if (error) {
       console.error("Error al consultar mensajes de contacto:", error);
-      return res.status(500).json({ mensaje: "Error al consultar los mensajes de contacto" });
+      return res
+        .status(500)
+        .json({ mensaje: "Error al consultar los mensajes de contacto" });
     }
     res.json(resultados);
   });
@@ -175,7 +207,9 @@ app.delete("/contacto/:id", (req, res) => {
   conexion.query(sql, [id], (error, resultado) => {
     if (error) {
       console.error("Error al eliminar mensaje de contacto:", error);
-      return res.status(500).json({ mensaje: "Error al eliminar el mensaje de contacto" });
+      return res
+        .status(500)
+        .json({ mensaje: "Error al eliminar el mensaje de contacto" });
     }
     res.json({ mensaje: "Mensaje eliminado correctamente" });
   });
@@ -199,10 +233,16 @@ app.get("/resenas", async (req, res) => {
 // 9. Crear una nueva reseña (CREATE)
 app.post("/resenas", async (req, res) => {
   try {
-    const { producto, cliente, calificacion, comentario, etiquetas, detalles } = req.body;
+    const { producto, cliente, calificacion, comentario, etiquetas, detalles } =
+      req.body;
 
     if (!producto || !cliente || !calificacion || !comentario) {
-      return res.status(400).json({ mensaje: "Producto, cliente, calificación y comentario son obligatorios" });
+      return res
+        .status(400)
+        .json({
+          mensaje:
+            "Producto, cliente, calificación y comentario son obligatorios",
+        });
     }
 
     const nuevaResena = new Resena({
@@ -234,7 +274,8 @@ app.post("/resenas", async (req, res) => {
 app.put("/resenas/:id", async (req, res) => {
   try {
     const id = req.params.id;
-    const { producto, cliente, calificacion, comentario, etiquetas, detalles } = req.body;
+    const { producto, cliente, calificacion, comentario, etiquetas, detalles } =
+      req.body;
 
     const resenaActualizada = await Resena.findByIdAndUpdate(
       id,
