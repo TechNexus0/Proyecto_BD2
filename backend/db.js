@@ -10,31 +10,31 @@ const database = process.env.DB_NAME || "tienda";
 
 // Opciones de configuración
 const configuracion = {
-    host,
-    port,
-    user,
-    password,
-    database
-}
+  host,
+  port,
+  user,
+  password,
+  database,
+};
 
 // Si el host es remoto (TiDB Cloud), habilitar el SSL automaticamente
 if (host !== "localhost" && host !== "127.0.0.1") {
-    configuracion.ssl = {
-        minVersion: "TLSv1.2",
-        rejectUnauthorized: true,
-    };
+  configuracion.ssl = {
+    minVersion: "TLSv1.2",
+    rejectUnauthorized: true,
+  };
 }
 
 // Crear la conexión con MySQL o TiDB Cloud
-const conexion = mysql.createConnection(configuracion)
+const conexion = mysql.createConnection(configuracion);
 
 // Comprobamos si la conexión fue exitosa
 conexion.connect((error) => {
-    if (error){
-        console.error("Error aal conextar con la Base de Datos", error.message);
-        return;
-    }
-    console.log(`Conexión existosa con la Base de Datos (${host}:${port})`);
+  if (error) {
+    console.error("Error aal conextar con la Base de Datos", error.message);
+    return;
+  }
+  console.log(`Conexión existosa con la Base de Datos (${host}:${port})`);
 });
 
 // Exportar la conexión para reutilizarla en las rutas del servidor

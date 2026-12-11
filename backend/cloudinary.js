@@ -1,6 +1,8 @@
 require("dotenv").config();
 const cloudinary = require("cloudinary").v2;
 
+// CONFIGURACIÓN DE ALMACENAMIENTO EN LA NUBE
+// Usamos .trim() para eliminar espacios accidentales al final de cada línea en .env
 const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || "").trim();
 const apiKey = (process.env.CLOUDINARY_API_KEY || "").trim();
 const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
@@ -9,22 +11,18 @@ cloudinary.config({
   cloud_name: cloudName,
   api_key: apiKey,
   api_secret: apiSecret,
-  secure: true,
 });
+
+// Recibe una imagen en formato Base64 desde el frontend, la sube a Cloudinary
+// en la carpeta "mi_tienda_producto" y retorna un enlace seguro (https).
 
 async function subirImagenCloudinary(imagenBase64) {
   if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error(
-      "Faltan las credenciales de Cloudinary en las variables de entorno",
-    );
+    throw new Error("Faltan las credenciales de Cloudinary en el archivo .env");
   }
-
+  // Detectar si el API Secret se copió truncado "..." desde la tabla de Cloudinary
   if (apiSecret.includes("...")) {
-    throw new Error("Tu API_SECRET está incompleto");
-  }
-
-  if (!imagenBase64 || typeof imagenBase64 !== "string") {
-    throw new Error("La imagen en Base64 no es válida");
+    throw new Error("Tu API_SECRET en .env esta incompleto");
   }
 
   const resultado = await cloudinary.uploader.upload(imagenBase64, {
@@ -32,6 +30,7 @@ async function subirImagenCloudinary(imagenBase64) {
     resource_type: "image",
   });
 
+  // Retornamos la URL pública segura (https://.....)
   return resultado.secure_url;
 }
 

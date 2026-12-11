@@ -8,17 +8,7 @@ const { subirImagenCloudinary } = require("./cloudinary"); // Servicio de imáge
 const app = express();
 
 // Middlewares globales
-app.use(
-  cors({
-    origin: [
-      "https://proyectobd2-frontend-theta.vercel.app",
-      "http://localhost:3000",
-      "http://127.0.0.1:5500",
-    ],
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type"],
-  }),
-);
+app.use(cors()); // Permitir peticiones desde el frontend
 // Ampliamos el límite a 10MB para permitir el envío de imágenes en Base64 hacia Cloudinary
 app.use(express.json({ limit: "10mb" }));
 
@@ -94,7 +84,7 @@ app.post("/productos", async (req, res) => {
       });
     });
   } catch (error) {
-    console.error("Error al subir imagen o crear producto:", error);
+    console.error("Error al subir imagen o crear producto:", error.message);
     res.status(500).json({
       mensaje: error.message || "Error al subir la imagen a Cloudinary",
     });
@@ -130,7 +120,7 @@ app.put("/productos/:id", async (req, res) => {
       });
     });
   } catch (error) {
-    console.error("Error al actualizar producto o imagen:", error);
+    console.error("Error al actualizar producto o imagen:", error.message);
     res.status(500).json({
       mensaje: error.message || "Error al actualizar la imagen en Cloudinary",
     });
