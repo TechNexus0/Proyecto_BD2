@@ -5,7 +5,6 @@ const API_URL =
     ? "http://localhost:3000"
     : "https://proyecto-bd2-4a1d.onrender.com";
 
-// Elementos del DOM para Productos
 const listaProductos = document.getElementById("listaProductos");
 const formulario = document.getElementById("formularioProducto");
 const productoId = document.getElementById("productoId");
@@ -22,10 +21,8 @@ const btnCancelar = document.getElementById("btnCancelar");
 const tituloFormulario = document.getElementById("tituloFormulario");
 const formContacto = document.getElementById("formularioContacto");
 
-// Guardamos los productos en memoria para cargarlos fácilmente al editar
 let productosMemoria = [];
 
-// Imagen SVG por defecto cuando un producto aún no tiene imagen subida a Cloudinary
 const IMAGEN_POR_DEFECTO =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(`
@@ -46,30 +43,38 @@ const IMAGEN_POR_DEFECTO =
     </svg>
   `);
 
-// Convierte un archivo seleccionado en <input type="file"> a cadena Base64
 function convertirArchivoABase64(archivo) {
   return new Promise((resolve, reject) => {
     const lector = new FileReader();
-    lector.onload = () => resolve(lector.result);
-    lector.onerror = (error) => reject(error);
+    lector.onload = () => {
+      if (typeof lector.result === "string" && lector.result.startsWith("data:image/")) {
+        resolve(lector.result);
+      } else {
+        reject(new Error("El archivo seleccionado no es una imagen válida."));
+      }
+    };
+    lector.onerror = () => reject(new Error("No se pudo leer el archivo de imagen."));
     lector.readAsDataURL(archivo);
   });
 }
 
-// Mostrar vista previa inmediata cuando el usuario escoge una imagen de su computador
 if (imagenArchivoInput) {
   imagenArchivoInput.addEventListener("change", async (e) => {
     const archivo = e.target.files[0];
     if (!archivo) return;
 
-    const base64 = await convertirArchivoABase64(archivo);
-    vistaPreviaImagen.src = base64;
-    textoVistaPrevia.textContent = `Nueva imagen: ${archivo.name}`;
-    contenedorVistaPrevia.style.display = "flex";
+    try {
+      const base64 = await convertirArchivoABase64(archivo);
+      vistaPreviaImagen.src = base64;
+      textoVistaPrevia.textContent = `Nueva imagen: ${archivo.name}`;
+      contenedorVistaPrevia.style.display = "flex";
+    } catch (err) {
+      alert(err.message);
+      imagenArchivoInput.value = "";
+    }
   });
 }
 
-// 1. Función para consultar los productos y mostrarlos en el DOM (READ)
 async function cargarProductos() {
   if (!listaProductos) return;
 
@@ -123,7 +128,6 @@ async function cargarProductos() {
   }
 }
 
-// 2. Cargar datos del producto en el formulario para editar (UPDATE - Paso 1)
 function cargarEnFormulario(id) {
   const producto = productosMemoria.find((p) => p.id === id);
   if (!producto) return;
@@ -150,7 +154,6 @@ function cargarEnFormulario(id) {
   nombreInput.focus();
 }
 
-// Cancelar edición y restaurar formulario
 function cancelarEdicion() {
   if (!formulario) return;
   formulario.reset();
@@ -166,7 +169,6 @@ if (btnCancelar) {
   btnCancelar.addEventListener("click", cancelarEdicion);
 }
 
-// 3. Guardar o Actualizar producto (subiendo la imagen a Cloudinary si se seleccionó una)
 if (formulario) {
   formulario.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -175,8 +177,9 @@ if (formulario) {
     const nombre = nombreInput.value.trim();
     const precio = precioInput.value;
     const stock = stockInput.value;
-    const imagen_url = imagenUrlActualInput ? imagenUrlActualInput.value : null;
-    const archivoSeleccionado = imagenArchivoInput?.files[0];
+    const urlActual = imagenUrlActualInput ? imagenUrlActualInput.value.trim() : "";
+    const imagen_url = urlActual !== "" ? urlActual : null;
+    const archivoSeleccionado = imagenArchivoInput?.files[0] || null;
 
     const textoOriginalBoton = btnGuardar.textContent;
 
@@ -225,7 +228,6 @@ if (formulario) {
   });
 }
 
-// 4. Eliminar un producto (DELETE)
 async function eliminarProducto(id) {
   const confirmar = confirm(
     "¿Deseas eliminar este producto de la base de datos?",
@@ -250,7 +252,6 @@ async function eliminarProducto(id) {
 const listaMensajes = document.getElementById("listaMensajes");
 const btnRecargarMensajes = document.getElementById("btnRecargarMensajes");
 
-// 5. Formulario de contacto (POST /contacto)
 if (formContacto) {
   formContacto.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -299,7 +300,6 @@ if (formContacto) {
   });
 }
 
-// 6. Consultar y mostrar los mensajes de contacto en pantalla (GET /contacto)
 async function cargarMensajes() {
   if (!listaMensajes) return;
 
@@ -348,7 +348,6 @@ async function cargarMensajes() {
   }
 }
 
-// 7. Eliminar un mensaje de contacto (DELETE /contacto/:id)
 async function eliminarMensaje(id) {
   const confirmar = confirm("¿Deseas eliminar este mensaje de contacto?");
   if (!confirmar) return;
@@ -372,10 +371,6 @@ if (btnRecargarMensajes) {
   btnRecargarMensajes.addEventListener("click", cargarMensajes);
 }
 
-// ============================================================================
-// MÓDULO DE RESEÑAS DE PRODUCTOS (CRUD)
-// ============================================================================
-
 const listaResenas = document.getElementById("listaResenas");
 const formularioResena = document.getElementById("formularioResena");
 const resenaIdInput = document.getElementById("resenaId");
@@ -394,7 +389,6 @@ const tituloFormularioResena = document.getElementById(
 
 let resenasMemoria = [];
 
-// 8. Consultar las reseñas y mostrarlas en el DOM (READ - GET /resenas)
 async function cargarResenas() {
   if (!listaResenas) return;
 
@@ -478,7 +472,6 @@ async function cargarResenas() {
   }
 }
 
-// 9. Cargar los datos de una reseña en el formulario para editarla
 function cargarResenaEnFormulario(id) {
   const resena = resenasMemoria.find((r) => r._id === id);
   if (!resena) return;
@@ -500,7 +493,6 @@ function cargarResenaEnFormulario(id) {
   resenaProductoInput.focus();
 }
 
-// Cancelar edición de reseña y limpiar el formulario
 function cancelarEdicionResena() {
   if (!formularioResena) return;
   formularioResena.reset();
@@ -514,7 +506,6 @@ if (btnCancelarResena) {
   btnCancelarResena.addEventListener("click", cancelarEdicionResena);
 }
 
-// 10. Crear o Actualizar una reseña (POST /resenas o PUT /resenas/:id)
 if (formularioResena) {
   formularioResena.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -570,7 +561,6 @@ if (formularioResena) {
   });
 }
 
-// 11. Eliminar una reseña (DELETE /resenas/:id)
 async function eliminarResena(id) {
   const confirmar = confirm("¿Deseas eliminar esta reseña?");
   if (!confirmar) return;
@@ -590,7 +580,6 @@ async function eliminarResena(id) {
   }
 }
 
-// Llamados iniciales al cargar la página
 cargarProductos();
 cargarMensajes();
 cargarResenas();

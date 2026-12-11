@@ -1,18 +1,15 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const conexion = require("./db"); // Conexión MySQL creada en db.js
-const Resena = require("./mongo"); // Modelo MongoDB creado en mongo.js
-const { subirImagenCloudinary } = require("./cloudinary"); // Servicio de imágenes Cloudinary
+const conexion = require("./db");
+const Resena = require("./mongo");
+const { subirImagenCloudinary } = require("./cloudinary");
 
 const app = express();
 
-// Middlewares globales
-app.use(cors()); // Permitir peticiones desde el frontend
-// Ampliamos el límite a 10MB para permitir el envío de imágenes en Base64 hacia Cloudinary
-app.use(express.json({ limit: "10mb" }));
+app.use(cors());
+app.use(express.json({ limit: "25mb" }));
 
-// Verificar al iniciar que la tabla 'productos' en MySQL tenga la columna 'imagen_url'
 conexion.query(
   "SHOW COLUMNS FROM productos LIKE 'imagen_url'",
   (err, resultados) => {
@@ -31,16 +28,10 @@ conexion.query(
   },
 );
 
-// Ruta de prueba
 app.get("/", (req, res) => {
   res.send("Servidor funcionando correctamente");
 });
 
-// ==========================================
-// RUTAS DE PRODUCTOS (MYSQL + CLOUDINARY)
-// ==========================================
-
-// 1. Obtener todos los productos (READ)
 app.get("/productos", (req, res) => {
   const sql = "SELECT * FROM productos";
   conexion.query(sql, (error, resultados) => {
@@ -54,15 +45,13 @@ app.get("/productos", (req, res) => {
   });
 });
 
-// 2. Crear un nuevo producto con imagen opcional en Cloudinary (CREATE)
 app.post("/productos", async (req, res) => {
   try {
-    const { nombre, precio, stock, imagenBase64, imagen_url } = req.body;
+    const { nombre, precio, stock, imagenBase64, imagen_url } = req.body || {};
     let urlImagenFinal = imagen_url || null;
 
-    // Si el usuario seleccionó un archivo de imagen, lo subimos primero a Cloudinary
-    if (imagenBase64) {
-      urlImagenFinal = await subirImagenCloudinary(imagenBase64);
+    if (typeof imagenBase64 === "string" && imagenBase64.trim() !== "") {
+      urlImagenFinal = await subirImagenCloudinary(imagenBase64.trim());
     }
 
     const sql =
@@ -91,43 +80,65 @@ app.post("/productos", async (req, res) => {
   }
 });
 
-// 3. Actualizar un producto existente y cambiar su imagen si el usuario elige otra (UPDATE)
 app.put("/productos/:id", async (req, res) => {
   try {
-    const id = req.params.id;
-    const { nombre, precio, stock, imagenBase64, imagen_url } = req.body;
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ mensaje: "ID de producto no válido" });
+    }
+
+    const { nombre, precio, stock, imagenBase64, imagen_url } = req.body || {};
+
+    if (!nombre || precio === undefined || stock === undefined) {
+      return res
+        .status(400)
+        .json({ mensaje: "Nombre, precio y stock son obligatorios" });
+    }
+
+    const precioNum = Number(precio);
+    const stockNum = Number(stock);
+    if (Number.isNaN(precioNum) || Number.isNaN(stockNum)) {
+      return res
+        .status(400)
+        .json({ mensaje: "Precio y stock deben ser valores numéricos" });
+    }
+
     let urlImagenFinal = imagen_url || null;
 
-    // Si el usuario escogió una nueva imagen al editar, la subimos a Cloudinary y reemplazamos el enlace
-    if (imagenBase64) {
-      urlImagenFinal = await subirImagenCloudinary(imagenBase64);
+    if (typeof imagenBase64 === "string" && imagenBase64.trim() !== "") {
+      urlImagenFinal = await subirImagenCloudinary(imagenBase64.trim());
     }
 
     const sql =
       "UPDATE productos SET nombre = ?, precio = ?, stock = ?, imagen_url = COALESCE(?, imagen_url) WHERE id = ?";
-    const valores = [nombre, precio, stock, urlImagenFinal, id];
+    const valores = [nombre, precioNum, stockNum, urlImagenFinal, id];
 
     conexion.query(sql, valores, (error, resultado) => {
       if (error) {
-        console.error("Error al actualizar:", error);
-        return res
-          .status(500)
-          .json({ mensaje: "Error al actualizar el producto" });
+        console.error("Error al actualizar en MySQL:", error);
+        return res.status(500).json({
+          mensaje: "Error al actualizar el producto",
+          detalle: error.sqlMessage,
+        });
       }
+
+      if (resultado.affectedRows === 0) {
+        return res.status(404).json({ mensaje: "Producto no encontrado" });
+      }
+
       res.json({
         mensaje: "Producto actualizado correctamente",
         imagen_url: urlImagenFinal,
       });
     });
   } catch (error) {
-    console.error("Error al actualizar producto o imagen:", error.message);
+    console.error("Error en PUT /productos/:id:", error);
     res.status(500).json({
-      mensaje: error.message || "Error al actualizar la imagen en Cloudinary",
+      mensaje: error.message || "Error interno al actualizar el producto",
     });
   }
 });
 
-// 4. Eliminar un producto (DELETE)
 app.delete("/productos/:id", (req, res) => {
   const id = req.params.id;
   const sql = "DELETE FROM productos WHERE id = ?";
@@ -141,11 +152,6 @@ app.delete("/productos/:id", (req, res) => {
   });
 });
 
-// ==========================================
-// RUTAS DE CONTACTO (MYSQL)
-// ==========================================
-
-// 5. Registrar un nuevo mensaje de contacto (POST)
 app.post("/contacto", (req, res) => {
   const { nombre, email, asunto, mensaje } = req.body;
 
@@ -174,7 +180,6 @@ app.post("/contacto", (req, res) => {
   });
 });
 
-// 6. Consultar todos los mensajes de contacto (GET)
 app.get("/contacto", (req, res) => {
   const sql = "SELECT * FROM mensajes_contacto ORDER BY fecha_registro DESC";
 
@@ -189,7 +194,6 @@ app.get("/contacto", (req, res) => {
   });
 });
 
-// 7. Eliminar un mensaje de contacto (DELETE)
 app.delete("/contacto/:id", (req, res) => {
   const id = req.params.id;
   const sql = "DELETE FROM mensajes_contacto WHERE id = ?";
@@ -205,11 +209,6 @@ app.delete("/contacto/:id", (req, res) => {
   });
 });
 
-// ==========================================
-// RUTAS DE RESEÑAS DE PRODUCTOS (MONGODB - NoSQL)
-// ==========================================
-
-// 8. Obtener todas las reseñas (READ)
 app.get("/resenas", async (req, res) => {
   try {
     const resenas = await Resena.find().sort({ fecha: -1 });
@@ -220,19 +219,16 @@ app.get("/resenas", async (req, res) => {
   }
 });
 
-// 9. Crear una nueva reseña (CREATE)
 app.post("/resenas", async (req, res) => {
   try {
     const { producto, cliente, calificacion, comentario, etiquetas, detalles } =
       req.body;
 
     if (!producto || !cliente || !calificacion || !comentario) {
-      return res
-        .status(400)
-        .json({
-          mensaje:
-            "Producto, cliente, calificación y comentario son obligatorios",
-        });
+      return res.status(400).json({
+        mensaje:
+          "Producto, cliente, calificación y comentario son obligatorios",
+      });
     }
 
     const nuevaResena = new Resena({
@@ -260,7 +256,6 @@ app.post("/resenas", async (req, res) => {
   }
 });
 
-// 10. Actualizar una reseña existente por su _id (UPDATE)
 app.put("/resenas/:id", async (req, res) => {
   try {
     const id = req.params.id;
@@ -297,7 +292,6 @@ app.put("/resenas/:id", async (req, res) => {
   }
 });
 
-// 11. Eliminar una reseña por su _id (DELETE)
 app.delete("/resenas/:id", async (req, res) => {
   try {
     const id = req.params.id;
@@ -314,7 +308,6 @@ app.delete("/resenas/:id", async (req, res) => {
   }
 });
 
-// Iniciar servidor en el puerto 3000
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
