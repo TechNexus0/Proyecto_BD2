@@ -96,7 +96,12 @@ async function cargarProductos() {
 
       elemento.innerHTML = `
         <div class="producto-imagen-box">
-          <img src="${urlFoto}" alt="${producto.nombre}" class="producto-img" />
+          <img
+            src="${urlFoto}"
+            alt="${producto.nombre}"
+            class="producto-img"
+            onerror="this.onerror=null; this.src='${IMAGEN_POR_DEFECTO}';"
+          />
         </div>
         <div class="producto-cuerpo">
           <div>
@@ -201,7 +206,7 @@ if (formulario) {
         },
       );
 
-      const datos = await respuesta.json();
+      const datos = await respuesta.json().catch(() => ({}));
 
       if (!respuesta.ok) {
         alert("Aviso: " + (datos.mensaje || "No se pudo guardar el producto."));
@@ -212,7 +217,7 @@ if (formulario) {
       cargarProductos();
     } catch (error) {
       console.error("Error al guardar el producto:", error);
-      alert("Error de conexión con el servidor.");
+      alert(error.message || "Error de conexión con el servidor.");
     } finally {
       btnGuardar.disabled = false;
       btnGuardar.textContent = textoOriginalBoton;

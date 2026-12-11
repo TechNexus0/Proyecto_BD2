@@ -94,7 +94,7 @@ app.post("/productos", async (req, res) => {
       });
     });
   } catch (error) {
-    console.error("Error al subir imagen o crear producto:", error.message);
+    console.error("Error al subir imagen o crear producto:", error);
     res.status(500).json({
       mensaje: error.message || "Error al subir la imagen a Cloudinary",
     });
@@ -130,7 +130,7 @@ app.put("/productos/:id", async (req, res) => {
       });
     });
   } catch (error) {
-    console.error("Error al actualizar producto o imagen:", error.message);
+    console.error("Error al actualizar producto o imagen:", error);
     res.status(500).json({
       mensaje: error.message || "Error al actualizar la imagen en Cloudinary",
     });
