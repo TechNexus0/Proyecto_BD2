@@ -47,13 +47,17 @@ function convertirArchivoABase64(archivo) {
   return new Promise((resolve, reject) => {
     const lector = new FileReader();
     lector.onload = () => {
-      if (typeof lector.result === "string" && lector.result.startsWith("data:image/")) {
+      if (
+        typeof lector.result === "string" &&
+        lector.result.startsWith("data:image/")
+      ) {
         resolve(lector.result);
       } else {
         reject(new Error("El archivo seleccionado no es una imagen válida."));
       }
     };
-    lector.onerror = () => reject(new Error("No se pudo leer el archivo de imagen."));
+    lector.onerror = () =>
+      reject(new Error("No se pudo leer el archivo de imagen."));
     lector.readAsDataURL(archivo);
   });
 }
@@ -177,7 +181,9 @@ if (formulario) {
     const nombre = nombreInput.value.trim();
     const precio = precioInput.value;
     const stock = stockInput.value;
-    const urlActual = imagenUrlActualInput ? imagenUrlActualInput.value.trim() : "";
+    const urlActual = imagenUrlActualInput
+      ? imagenUrlActualInput.value.trim()
+      : "";
     const imagen_url = urlActual !== "" ? urlActual : null;
     const archivoSeleccionado = imagenArchivoInput?.files[0] || null;
 
@@ -256,11 +262,16 @@ if (formContacto) {
   formContacto.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const nombre = document.getElementById("contactoNombre").value.trim();
-    const email = document.getElementById("contactoEmail").value.trim();
-    const asunto = document.getElementById("contactoAsunto").value.trim();
-    const mensaje = document.getElementById("contactoMensaje").value.trim();
+    const nombre = (document.getElementById("nombre")?.value || "").trim();
+    const email = (document.getElementById("correo")?.value || "").trim();
+    const asunto = "Contacto desde la web";
+    const mensaje = (document.getElementById("mensaje")?.value || "").trim();
     const botonSubmit = formContacto.querySelector("button[type='submit']");
+
+    if (!nombre || !email || !mensaje) {
+      alert("Completa nombre, correo y mensaje antes de enviar.");
+      return;
+    }
 
     try {
       if (botonSubmit) {
@@ -334,7 +345,7 @@ async function cargarMensajes() {
           </div>
           <span class="mensaje-fecha"> ${fecha}</span>
         </div>
-        <div class="mensaje-asunto"> Asunto: ${msg.asunto}</div>
+        <div class="mensaje-asunto"> Asunto: ${msg.asunto || "Contacto"}</div>
         <div class="mensaje-cuerpo">${msg.mensaje}</div>
         <button class="btn-eliminar-mensaje" onclick="eliminarMensaje(${msg.id})"> Eliminar</button>
       `;

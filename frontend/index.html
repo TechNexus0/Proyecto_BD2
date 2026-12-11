@@ -1,90 +1,176 @@
 <!doctype html>
 <html lang="es">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mi Tienda — Inicio</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <link rel="stylesheet" href="styles.css" />
-</head>
+  </head>
 
-<body>
-
+  <body>
     <header class="navbar">
-        <div class="contenedor nav-contenido">
-            <a href="inicio.html" class="logo">Mi<strong>Tienda</strong></a>
+      <div class="contenedor nav-contenido">
+        <a href="index.html" class="logo">Mi<strong>Tienda</strong></a>
 
-            <nav class="nav-links">
-                <a href="index.html">Inicio</a>
-                <a href="productos.html">Productos</a>
-                <a href="resenas.html">Reseñas</a>                
-                <a href="contacto.html">Contacto</a>
-            </nav>
-        </div>
+        <nav class="nav-links">
+          <a href="index.html" class="activo">Inicio</a>
+          <a href="productos.html">Productos</a>
+          <a href="resenas.html">Reseñas</a>
+          <a href="contacto.html">Contacto</a>
+        </nav>
+      </div>
     </header>
 
     <main>
+      <section class="portada">
+        <div class="contenedor portada-contenido">
+          <div class="portada-texto">
+            <span class="etiqueta">PLATAFORMA COMERCIAL • MI TIENDA</span>
 
-        <section class="portada">
-            <div class="contenedor portada-contenido">
-                <div class="portada-texto">
-                    <span class="etiqueta">BIENVENIDO A MI TIENDA</span>
+            <h1>Todo lo que buscas en un solo espacio</h1>
 
-                    <h1>Encuentra lo que buscas en un solo lugar</h1>
+            <p>
+              Administra el catálogo de productos, consulta las opiniones de los
+              clientes y gestiona los mensajes de contacto desde un panel
+              centralizado.
+            </p>
 
-                    <p>
-                        Descubre nuestros productos, consulta sus precios
-                        y conoce todo lo que tenemos disponible para ti.
-                    </p>
-
-                    <a href="#productos" class="boton-portada">
-                        Explorar productos
-                    </a>
-                </div>
+            <div class="portada-acciones">
+              <a href="productos.html" class="boton-portada">
+                Ir a productos
+              </a>
+              <a href="contacto.html" class="boton-secundario">
+                Enviar mensaje
+              </a>
             </div>
-        </section>
+          </div>
 
-        <section class="contenedor seccion-productos" id="productos">
-
-            <div class="titulo-seccion">
-                <h2>Nuestros productos</h2>
-                <p>Conoce los productos disponibles en nuestra tienda.</p>
+          <div class="portada-panel">
+            <div class="dato-destacado">
+              <span class="dato-numero">MySQL</span>
+              <span class="dato-texto">Productos y contacto</span>
             </div>
-
-            <div id="productosInicio" class="productos-inicio">
-                <p>Cargando productos...</p>
+            <div class="dato-destacado">
+              <span class="dato-numero">MongoDB</span>
+              <span class="dato-texto">Reseñas y opiniones</span>
             </div>
-
-        </section>
-
-        <section class="seccion-informacion">
-            <div class="contenedor informacion-contenido">
-                <h2>¿Tienes alguna pregunta?</h2>
-                <p>
-                    Estamos disponibles para resolver tus dudas.
-                    Envíanos un mensaje y estaremos encantados de atenderte.
-                </p>
-                <a href="contacto.html" class="boton-contacto-inicio">
-                    Contáctanos
-                </a>
+            <div class="dato-destacado">
+              <span class="dato-numero">Cloud</span>
+              <span class="dato-texto">Imágenes en la nube</span>
             </div>
-        </section>
+          </div>
+        </div>
+      </section>
 
+      <section class="contenedor seccion-modulos">
+        <div class="titulo-seccion">
+          <span class="subetiqueta">NAVEGACIÓN RÁPIDA</span>
+          <h2>Módulos principales</h2>
+          <p>Accede directamente a cada sección de la plataforma.</p>
+        </div>
+
+        <div class="grid-modulos">
+          <article class="tarjeta-modulo">
+            <span class="modulo-tag">01 • CATÁLOGO</span>
+            <h3>Productos</h3>
+            <p>
+              Crea, edita, filtra y elimina productos con precio, stock e imagen
+              asociada.
+            </p>
+            <a href="productos.html" class="enlace-modulo"
+              >Administrar productos →</a
+            >
+          </article>
+
+          <article class="tarjeta-modulo">
+            <span class="modulo-tag">02 • COMUNIDAD</span>
+            <h3>Reseñas</h3>
+            <p>
+              Revisa calificaciones, pros, contras y comentarios publicados por
+              los usuarios.
+            </p>
+            <a href="resenas.html" class="enlace-modulo">Ver reseñas →</a>
+          </article>
+
+          <article class="tarjeta-modulo">
+            <span class="modulo-tag">03 • ATENCIÓN</span>
+            <h3>Contacto</h3>
+            <p>
+              Envía consultas o revisa los mensajes recibidos desde el
+              formulario de contacto.
+            </p>
+            <a href="contacto.html" class="enlace-modulo">Abrir contacto →</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="seccion-flujo">
+        <div class="contenedor">
+          <div class="titulo-seccion">
+            <span class="subetiqueta">FLUJO DE TRABAJO</span>
+            <h2>Cómo funciona</h2>
+            <p>Tres pasos simples para operar tu tienda.</p>
+          </div>
+
+          <div class="grid-flujo">
+            <div class="paso-flujo">
+              <span class="paso-numero">1</span>
+              <h3>Registra y actualiza</h3>
+              <p>
+                Añade productos con su información básica y mantén el stock al
+                día.
+              </p>
+            </div>
+            <div class="paso-flujo">
+              <span class="paso-numero">2</span>
+              <h3>Escucha a tus clientes</h3>
+              <p>
+                Consulta reseñas detalladas para conocer qué destaca o falla en
+                cada artículo.
+              </p>
+            </div>
+            <div class="paso-flujo">
+              <span class="paso-numero">3</span>
+              <h3>Responde al instante</h3>
+              <p>
+                Centraliza dudas y solicitudes desde la sección de contacto.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion-informacion">
+        <div class="contenedor informacion-contenido">
+          <div class="informacion-texto">
+            <h2>¿Tienes alguna duda o comentario?</h2>
+            <p>
+              Escríbenos a través de nuestro formulario de contacto y te
+              atenderemos pronto.
+            </p>
+          </div>
+          <a href="contacto.html" class="boton-contacto-inicio">
+            Ir a contacto
+          </a>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
-        <div class="contenedor footer-contenido">
-            <p>&copy; 2026 Mi Tienda — Proyecto Formativo con Node.js, Express y MySQL.</p>
-        </div>
+      <div class="contenedor footer-contenido">
+        <p>
+          &copy; 2026 Mi Tienda — Proyecto Formativo con Node.js, Express y
+          MySQL.
+        </p>
+      </div>
     </footer>
-
-    <script src="inicio.js"></script>
-
-</body>
-
+  </body>
 </html>
